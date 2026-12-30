@@ -1,5 +1,28 @@
-export interface CallDefinition {
+export interface CallSource {
 	id: number;
+	title: string;
+	timestamp: string;
+	avatar?: string;
+	author?: string;
+	voiced?: string;
+	script?: string;
+}
+
+export interface CallCollectionConfig {
+	id: string;
+	name: string;
+	audioRoot: string;
+	defaultAvatar: string;
+	defaultAuthor: string;
+	defaultVoiced: string;
+	calls: CallSource[];
+}
+
+export interface CallDefinition {
+	id: string;
+	sourceId: number;
+	collectionId: string;
+	collectionName: string;
 	avatar: string;
 	title: string;
 	author: string;
