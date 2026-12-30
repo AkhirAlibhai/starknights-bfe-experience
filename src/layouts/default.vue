@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from "vue";
 // Assets
 
 import Jorb from "@/assets/jorb.gif";

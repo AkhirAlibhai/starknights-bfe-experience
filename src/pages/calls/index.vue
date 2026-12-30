@@ -7,29 +7,18 @@
 
 <script setup lang="ts">
 import { type CallDefinition } from '@/calls/call';
-import { aliceCallLog } from '@/calls/alice_registry';
-import { callLog } from '@/calls/registry';
-import { computed, ref } from 'vue'
+import { callCollections, getCalls, getCallRoute } from '@/calls/registry';
+import { computed, onUnmounted, ref } from 'vue'
+import { useCallAudio } from '@/calls/useCallAudio';
 
-const mode = ref<'BFE' | 'Alice'>('BFE');
-const opened = ref<number[]>([]);
+const mode = ref('bfe');
+const opened = ref<string[]>([]);
 const search = ref('')
-const audioRefs = ref<Record<number, HTMLAudioElement>>({});
-const audioStates = ref<Record<number, { currentTime: number; duration: number; playing: boolean }>>({});
-
-let lastPlayed = NaN;
+const { audioRefs, audioStates, initialize, toggle, seek, stop, dispose } = useCallAudio();
 
 const filteredCallLog = computed(() => {
-  let sortedLog: CallDefinition[];
-  if (mode.value === "Alice") {
-    sortedLog = [...aliceCallLog].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).map(item => ({
-      ...item,
-      id: Number(item.id) * -1
-    }));
-  } else {
-    sortedLog = [...callLog].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
-  }
-
+  const sortedLog: CallDefinition[] = [...getCalls(mode.value)].sort((a, b) =>
+    new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
   if (!search.value) return sortedLog
 
@@ -48,70 +37,7 @@ const displayTime = (time: number) => {
 };
 
 
-function initializeAudio(log: CallDefinition) {
-  const modifier = mode.value === "BFE" ? 1 : -1;
-  // Getting the absolute value of the id so we don't double apply here
-  const id = Math.abs(log.id) * modifier;
-  if (!audioRefs.value[id]) {
-    const audioElement = new Audio(log.audio);
-    audioRefs.value[id] = audioElement;
-
-    audioStates.value[id] = {
-      currentTime: 0,
-      duration: 0,
-      playing: false,
-    };
-
-    audioElement.addEventListener("loadedmetadata", () => {
-      audioStates.value[id].duration = audioElement.duration;
-    });
-
-    audioElement.addEventListener("timeupdate", () => {
-      audioStates.value[id].currentTime = audioElement.currentTime;
-    });
-
-    audioElement.addEventListener("play", () => {
-      audioStates.value[id].playing = true;
-
-      if (lastPlayed !== -1 && lastPlayed !== id) {
-        pauseAudio(lastPlayed);
-      }
-      lastPlayed = id;
-    });
-    audioElement.addEventListener("pause", () => {
-      audioStates.value[id].playing = false;
-    });
-  }
-}
-
-function pauseAudio(logId: number) {
-  const audio = audioRefs.value[logId];
-  if (audio) {
-    audio.pause();
-  }
-}
-
-function togglePlay(logId: number) {
-  const audio = audioRefs.value[logId];
-  if (audio) {
-    if (audio.paused) {
-      audio.play();
-    } else {
-      audio.pause();
-    }
-  }
-}
-
-function updateCurrentTime(logId: number, value: number) {
-  const audio = audioRefs.value[logId];
-  if (audio) {
-    audio.currentTime = value; // Update the currentTime of the audio element
-  }
-}
-
-onUnmounted(() => {
-  pauseAudio(lastPlayed);
-})
+onUnmounted(dispose)
 </script>
 
 <template>
@@ -127,8 +53,7 @@ onUnmounted(() => {
       <VRow class="mt-2" dense>
         <VCol class="d-flex justify-center">
           <VBtnToggle v-model="mode" mandatory rounded="xl" color="primary" density="compact">
-            <VBtn value="BFE">BFE</VBtn>
-            <VBtn value="Alice">Alice</VBtn>
+            <VBtn v-for="collection in callCollections" :key="collection.id" :value="collection.id">{{ collection.name }}</VBtn>
           </VBtnToggle>
         </VCol>
       </VRow>
@@ -141,7 +66,7 @@ onUnmounted(() => {
         <VCol>
           <VList v-if="filteredCallLog.length" density="comfortable" rounded="xl" open-strategy="single"
             v-model:opened="opened">
-            <VListGroup v-for="log in filteredCallLog" :key="log.id" :value="log.id" @click="initializeAudio(log)">
+            <VListGroup v-for="log in filteredCallLog" :key="log.id" :value="log.id" @click="initialize(log)">
 
               <template #activator="{ props }">
                 <VListItem :prepend-avatar="log.avatar" :title="log.title" v-bind="props">
@@ -160,7 +85,7 @@ onUnmounted(() => {
                     <VCol cols="12">
                       <VSlider v-if="audioStates[log.id]" :min="0" :max="audioStates[log.id].duration"
                         :model-value="audioStates[log.id].currentTime"
-                        @update:model-value="updateCurrentTime(log.id, $event)" hide-details class="-mt-4"
+                        @update:model-value="seek(log.id, $event)" hide-details class="-mt-4"
                         density="compact" track-size="2px" thumb-size="12px"></VSlider>
                     </VCol>
                   </VRow>
@@ -171,8 +96,8 @@ onUnmounted(() => {
                   </VRow>
                   <VRow dense>
                     <VCol cols="2">
-                      <VBtn v-if="audioStates[log.id]" :icon="!audioStates[log.id].playing ? '$play' : '$pause'"
-                        color="white" density="compact" @click="togglePlay(log.id)"></VBtn>
+                        <VBtn v-if="audioStates[log.id]" :icon="!audioStates[log.id].playing ? '$play' : '$pause'"
+                        color="white" density="compact" @click="toggle(log.id)"></VBtn>
                     </VCol>
                     <VCol cols="2">
                       <VBtn v-if="audioRefs[log.id]" :icon="audioRefs[log.id]?.muted ? '$mute' : '$speaker'"
@@ -182,8 +107,7 @@ onUnmounted(() => {
                     <VCol cols="4"></VCol>
                     <VCol cols="2" class="text-right">
                       <VBtn v-if="audioRefs[log.id]" icon="$stop" color="white" density="compact" @click="() => {
-                        audioRefs[log.id].pause();
-                        audioRefs[log.id].currentTime = 0;
+                        stop(log.id);
                       }"></VBtn>
                     </VCol>
                     <VCol cols="2" class="text-right">
@@ -192,8 +116,8 @@ onUnmounted(() => {
                   </VRow>
                   <VRow>
                     <VList density="comfortable">
-                      <VListItem prepend-icon="$call" title="Voice Call" :to="`/calls/${log.id}`"></VListItem>
-                      <VListItem prepend-icon="$vidcall" title="Video Call" :to="`/calls/${log.id}?video=true`">
+                      <VListItem prepend-icon="$call" title="Voice Call" :to="getCallRoute(log)"></VListItem>
+                      <VListItem prepend-icon="$vidcall" title="Video Call" :to="`${getCallRoute(log)}?video=true`">
                       </VListItem>
                       <VListItem prepend-icon="$text" title="Send a Message" disabled></VListItem>
                     </VList>

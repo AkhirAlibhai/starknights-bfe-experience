@@ -6,8 +6,8 @@ import PhoneIcon from "~icons/material-symbols/phone-enabled";
 // import SolitaireIcon from "~icons/material-symbols/cards-star";
 import Jorb from "@/assets/jorb.gif";
 
-import { callLog } from "@/calls/registry.ts";
-const callBadge = callLog.length;
+import { getCalls } from "@/calls/registry.ts";
+const callBadge = getCalls("bfe").length;
 
 export const apps: AppDefinition[] = [
 	// {

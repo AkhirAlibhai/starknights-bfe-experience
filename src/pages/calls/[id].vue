@@ -6,13 +6,12 @@
 }</route>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useSound } from "@vueuse/sound"
 
 import DialingFail from "@/assets/tone_fail.wav"
-import { callLog } from '@/calls/registry'
-import { aliceCallLog } from '@/calls/alice_registry'
+import { findCall } from '@/calls/registry'
 
 const route = useRoute()
 const id = computed(() => {
@@ -21,51 +20,39 @@ const id = computed(() => {
 })
 
 const selectedCall = computed(() => {
-  if (id.value.startsWith("alice_")) {
-    const split_id = id.value.split("alice_")
-    return aliceCallLog[Number(split_id[1])]
-  }
-  else if (Number(id.value) < 0) {
-    return aliceCallLog[Math.abs(Number(id.value))]
-  }
-  return callLog[Number(id.value)]
+  return findCall(id.value)
 })
 
 const dialFailTone = useSound(DialingFail)
-const callAudio = new Audio(selectedCall.value?.audio || "")
+let callAudio: HTMLAudioElement | undefined
 
 const dialing = ref(false)
 
 function pickUp() {
+  if (!callAudio) return
   dialing.value = true
-  callAudio.play()
+  void callAudio.play()
 }
 
 function hangUp() {
   dialing.value = false
-  callAudio.pause()
-  callAudio.currentTime = 0
+  callAudio?.pause()
+  if (callAudio) callAudio.currentTime = 0
   dialFailTone.play()
 }
 
-callAudio.addEventListener("timeupdate", () => {
-  if (callAudio.ended) {
-    hangUp()
-  }
-});
-
-
-watch(
-  () => id,
-  () => {
-    callAudio.pause()
+watch(selectedCall, (call) => {
+    callAudio?.pause()
     dialFailTone.stop()
     dialing.value = false
-  }
+    callAudio = call ? new Audio(call.audio) : undefined
+    callAudio?.addEventListener("ended", hangUp)
+  },
+  { immediate: true },
 )
 
 onUnmounted(() => {
-  callAudio.pause()
+  callAudio?.pause()
   dialFailTone.stop()
 })
 </script>

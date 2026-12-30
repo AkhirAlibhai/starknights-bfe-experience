@@ -6,8 +6,7 @@
 }</route>
 
 <script setup lang="ts">
-import { type CallDefinition } from '@/calls/call';
-import { callLog } from '@/calls/registry';
+import { calls, getCallRoute } from '@/calls/registry';
 
 </script>
 
@@ -24,7 +23,7 @@ import { callLog } from '@/calls/registry';
         <VCol>
           <VLabel>Call Logs</VLabel>
           <VList density="comfortable" rounded="xl" open-strategy="single">
-            <VListGroup v-for="log in callLog">
+            <VListGroup v-for="log in calls" :key="log.id" :value="log.id">
               <template #activator="{ props }">
                 <VListItem :prepend-avatar="log.avatar" :title="log.title" v-bind="props" />
               </template>
@@ -32,7 +31,7 @@ import { callLog } from '@/calls/registry';
                 <VCardText>
                   <VRow>
                     <VList density="comfortable">
-                      <VListItem prepend-icon="$call" title="Call Link" :to="`/calls/${log.id}`" />
+                      <VListItem prepend-icon="$call" title="Call Link" :to="getCallRoute(log)" />
                       <VListItem prepend-icon="$edit" :title="`Writer: ${log.author}`" />
                       <VListItem prepend-icon="$speaker" :title="`Speaker: ${log.voiced}`" />
                       <VListItem prepend-icon="$book" title="Script:" />
