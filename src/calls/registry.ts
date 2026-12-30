@@ -1,33 +1,13 @@
 import { useDateFormat } from "@vueuse/core";
 import type { CallCollectionConfig, CallDefinition } from "@/calls/call";
-import callData from "@/data/calls.json";
-import aliceCallData from "@/data/alice_calls.json";
+import { callCollections } from "@/calls/collections";
 
-const BFE_AUDIO_ROOT = "https://data.starknights.app/bfe-audio-files/";
-const ALICE_AUDIO_ROOT = "https://data.starknights.app/alice-audio-files/";
+export { callCollections } from "@/calls/collections";
 
-export const callCollections: CallCollectionConfig[] = [
-	{
-		id: "bfe",
-		name: "BFE",
-		audioRoot: BFE_AUDIO_ROOT,
-		defaultAvatar: "https://i.pravatar.cc/300?u=001",
-		defaultAuthor: "",
-		defaultVoiced: "",
-		calls: callData,
-	},
-	{
-		id: "alice",
-		name: "Alice",
-		audioRoot: ALICE_AUDIO_ROOT,
-		defaultAvatar: "/avatars/alice.jpg",
-		defaultAuthor: "Alice",
-		defaultVoiced: "Alice",
-		calls: aliceCallData,
-	},
-];
-
-function createCall(collection: CallCollectionConfig, source: CallCollectionConfig["calls"][number]): CallDefinition {
+function createCall(
+	collection: CallCollectionConfig,
+	source: CallCollectionConfig["calls"][number],
+): CallDefinition {
 	const filename = `${source.id} - ${source.title}.mp3`;
 	return {
 		id: `${collection.id}:${source.id}`,
@@ -45,12 +25,36 @@ function createCall(collection: CallCollectionConfig, source: CallCollectionConf
 	};
 }
 
-export const calls: CallDefinition[] = callCollections.flatMap((collection) =>
-	collection.calls.map((source) => createCall(collection, source)),
-);
+function buildCalls(
+	collections: readonly CallCollectionConfig[],
+): CallDefinition[] {
+	const collectionIds = new Set<string>();
+	const callIds = new Set<string>();
+	const result: CallDefinition[] = [];
 
-export function getCalls(collectionId?: string): CallDefinition[] {
-	return collectionId ? calls.filter((call) => call.collectionId === collectionId) : calls;
+	for (const collection of collections) {
+		if (collectionIds.has(collection.id)) {
+			throw new Error(`Duplicate call collection ID: ${collection.id}`);
+		}
+		collectionIds.add(collection.id);
+
+		for (const source of collection.calls) {
+			const id = `${collection.id}:${source.id}`;
+			if (callIds.has(id)) throw new Error(`Duplicate call ID: ${id}`);
+			callIds.add(id);
+			result.push(createCall(collection, source));
+		}
+	}
+
+	return result;
+}
+
+export const calls: readonly CallDefinition[] = buildCalls(callCollections);
+
+export function getCalls(collectionId?: string): readonly CallDefinition[] {
+	return collectionId
+		? calls.filter((call) => call.collectionId === collectionId)
+		: calls;
 }
 
 export function findCall(id: string): CallDefinition | undefined {
