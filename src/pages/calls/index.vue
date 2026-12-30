@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import { type CallDefinition } from '@/calls/call';
 import { callCollections, getCalls, getCallRoute } from '@/calls/registry';
-import { computed, ref } from 'vue'
+import { computed, onUnmounted, ref } from 'vue'
 import { useCallAudio } from '@/calls/useCallAudio';
 
 const mode = ref('bfe');
