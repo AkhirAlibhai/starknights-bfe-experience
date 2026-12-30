@@ -6,8 +6,7 @@
 }</route>
 
 <script setup lang="ts">
-import { calls, getCallRoute } from '@/calls/registry';
-
+import { calls, getCallRoute } from "@/calls/registry";
 </script>
 
 <template>

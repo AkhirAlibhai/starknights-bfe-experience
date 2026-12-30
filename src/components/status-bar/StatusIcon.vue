@@ -1,9 +1,9 @@
 <script setup lang="ts">
-  defineProps<{
-    src: string
-    alt: string
-  }>()
-  </script>
+defineProps<{
+	src: string;
+	alt: string;
+}>();
+</script>
 
   <template>
     <img

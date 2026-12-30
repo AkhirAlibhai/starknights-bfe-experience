@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { onMounted, ref } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import PhoneContainer from "@/components/PhoneContainer.vue";
 
 const router = useRouter();
@@ -9,8 +9,8 @@ const route = useRoute();
 const ready = ref(false);
 
 onMounted(async () => {
-  await router.isReady();
-  ready.value = true;
+	await router.isReady();
+	ready.value = true;
 });
 </script>
 

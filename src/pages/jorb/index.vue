@@ -7,7 +7,6 @@
 
 <script setup lang="ts">
 import Jorb from "@/assets/jorb.gif";
-
 </script>
 
 <template>

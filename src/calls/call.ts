@@ -15,7 +15,7 @@ export interface CallCollectionConfig {
 	defaultAvatar: string;
 	defaultAuthor: string;
 	defaultVoiced: string;
-	calls: CallSource[];
+	calls: readonly CallSource[];
 }
 
 export interface CallDefinition {

@@ -3,15 +3,15 @@ import { useRouter } from "vue-router";
 import type { AppDefinition } from "@/apps/app";
 
 const props = defineProps<{
-  app: AppDefinition;
+	app: AppDefinition;
 }>();
 
 const router = useRouter();
 const ICON_SIZE = 64;
 
 function openApp() {
-  if (props.app.action) return props.app.action();
-  if (props.app.route) return router.push(props.app.route);
+	if (props.app.action) return props.app.action();
+	if (props.app.route) return router.push(props.app.route);
 }
 </script>
 

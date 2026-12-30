@@ -6,55 +6,63 @@
 }</route>
 
 <script setup lang="ts">
-import { computed, onUnmounted, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { useSound } from "@vueuse/sound"
+import { useSound } from "@vueuse/sound";
+import { computed, onUnmounted, ref, watch } from "vue";
+import { useRoute } from "vue-router";
 
-import DialingFail from "@/assets/tone_fail.wav"
-import { findCall } from '@/calls/registry'
+import DialingFail from "@/assets/tone_fail.wav";
+import { findCall } from "@/calls/registry";
 
-const route = useRoute()
+const route = useRoute();
 const id = computed(() => {
-  const params = route.params as { id: string }
-  return String(params.id)
-})
+	const params = route.params as { id: string };
+	return String(params.id);
+});
 
 const selectedCall = computed(() => {
-  return findCall(id.value)
-})
+	return findCall(id.value);
+});
 
-const dialFailTone = useSound(DialingFail)
-let callAudio: HTMLAudioElement | undefined
+const dialFailTone = useSound(DialingFail);
+let callAudio: HTMLAudioElement | undefined;
 
-const dialing = ref(false)
+const dialing = ref(false);
+const playbackError = ref(false);
 
 function pickUp() {
-  if (!callAudio) return
-  dialing.value = true
-  void callAudio.play()
+	if (!callAudio) return;
+	playbackError.value = false;
+	dialing.value = true;
+	void callAudio.play().catch(() => {
+		dialing.value = false;
+		playbackError.value = true;
+	});
 }
 
 function hangUp() {
-  dialing.value = false
-  callAudio?.pause()
-  if (callAudio) callAudio.currentTime = 0
-  dialFailTone.play()
+	dialing.value = false;
+	callAudio?.pause();
+	if (callAudio) callAudio.currentTime = 0;
+	dialFailTone.play();
 }
 
-watch(selectedCall, (call) => {
-    callAudio?.pause()
-    dialFailTone.stop()
-    dialing.value = false
-    callAudio = call ? new Audio(call.audio) : undefined
-    callAudio?.addEventListener("ended", hangUp)
-  },
-  { immediate: true },
-)
+watch(
+	selectedCall,
+	(call) => {
+		callAudio?.pause();
+		dialFailTone.stop();
+		dialing.value = false;
+		playbackError.value = false;
+		callAudio = call ? new Audio(call.audio) : undefined;
+		callAudio?.addEventListener("ended", hangUp);
+	},
+	{ immediate: true },
+);
 
 onUnmounted(() => {
-  callAudio?.pause()
-  dialFailTone.stop()
-})
+	callAudio?.pause();
+	dialFailTone.stop();
+});
 </script>
 
 
@@ -93,6 +101,9 @@ onUnmounted(() => {
       <VRow justify="center" v-else>
         <VBtn icon="$call" color="success" @click="pickUp" />
       </VRow>
+      <VAlert v-if="playbackError" type="error" density="compact" class="mt-4">
+        Audio could not be played.
+      </VAlert>
     </VContainer>
   </VMain>
 

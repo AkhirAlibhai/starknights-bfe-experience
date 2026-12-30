@@ -1,12 +1,11 @@
 import type { AppDefinition } from "@/apps/app.ts";
-
+// import SolitaireIcon from "~icons/material-symbols/cards-star";
+import Jorb from "@/assets/jorb.gif";
+import { getCalls } from "@/calls/registry.ts";
 // import GalleryIcon from "~icons/material-symbols/photo-library";
 // import JannualIcon from "~icons/material-symbols/bar-chart-4-bars";
 import PhoneIcon from "~icons/material-symbols/phone-enabled";
-// import SolitaireIcon from "~icons/material-symbols/cards-star";
-import Jorb from "@/assets/jorb.gif";
 
-import { getCalls } from "@/calls/registry.ts";
 const callBadge = getCalls("bfe").length;
 
 export const apps: AppDefinition[] = [
