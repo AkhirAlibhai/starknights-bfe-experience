@@ -11,6 +11,7 @@
 		"type-check": "vue-tsc --build",
 		"lint": "biome check --write --verbose",
 		"deploy": "npm run build && cf deploy --prebuilt",
+		"deploy:prebuilt": "cf deploy --prebuilt",
 		"gen:types": "wrangler types",
 		"gen:assets": "pwa-assets-generator",
 		"gen:all": "run-p gen:types gen:assets"
