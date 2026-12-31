@@ -31,4 +31,5 @@ coverage
 
 # wrangler files
 .wrangler
+.cloudflare
 .dev.vars*
