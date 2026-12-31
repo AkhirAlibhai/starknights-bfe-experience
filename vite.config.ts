@@ -16,7 +16,10 @@ import DevTools from "vite-plugin-vue-devtools";
 import Layouts from "vite-plugin-vue-layouts-next";
 import Vuetify, { transformAssetUrls } from "vite-plugin-vuetify";
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+	server: {
+		host: "0.0.0.0",
+	},
 	plugins: [
 		VueRouter({
 			dts: "src/typed-router.d.ts",
@@ -53,7 +56,7 @@ export default defineConfig({
 		}),
 		Icons({ compiler: "vue3" }),
 		DevTools(),
-		Cloudflare(),
+		...(command === "build" ? [Cloudflare()] : []),
 	],
 	optimizeDeps: {
 		exclude: [
@@ -71,4 +74,4 @@ export default defineConfig({
 		},
 		extensions: [".js", ".json", ".jsx", ".mjs", ".ts", ".tsx", ".vue"],
 	},
-});
+}));
