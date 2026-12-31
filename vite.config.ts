@@ -53,7 +53,7 @@ export default defineConfig({
 		}),
 		Icons({ compiler: "vue3" }),
 		DevTools(),
-		Cloudflare(),
+		...(command === "build" ? [Cloudflare()] : []),
 	],
 	optimizeDeps: {
 		exclude: [
@@ -71,4 +71,4 @@ export default defineConfig({
 		},
 		extensions: [".js", ".json", ".jsx", ".mjs", ".ts", ".tsx", ".vue"],
 	},
-});
+}));
