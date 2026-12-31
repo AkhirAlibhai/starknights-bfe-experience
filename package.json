@@ -47,7 +47,7 @@
 		"vite-plugin-vue-devtools": "^7.7.7",
 		"vite-plugin-vue-layouts-next": "^1.0.0",
 		"vite-plugin-vuetify": "^2.1.1",
-		"vue-tsc": "^2.2.12",
+		"vue-tsc": "^3.4.5",
 		"wrangler": "^4.24.3"
 	}
 }
