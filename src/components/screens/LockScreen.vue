@@ -21,7 +21,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 
 const emit = defineEmits(["unlock"]);
 
@@ -32,33 +32,33 @@ const formattedDate = ref("");
 const formattedTime = ref("");
 
 const updateTime = () => {
-  const now = new Date();
-  formattedDate.value = now.toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "long",
-    day: "numeric",
-  });
-  formattedTime.value = now.toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  });
+	const now = new Date();
+	formattedDate.value = now.toLocaleDateString("en-US", {
+		weekday: "long",
+		month: "long",
+		day: "numeric",
+	});
+	formattedTime.value = now.toLocaleTimeString([], {
+		hour: "2-digit",
+		minute: "2-digit",
+		hour12: false,
+	});
 };
 
 let intervalId;
 
 onMounted(() => {
-  updateTime();
-  intervalId = setInterval(updateTime, 1000);
+	updateTime();
+	intervalId = setInterval(updateTime, 1000);
 });
 
 onUnmounted(() => {
-  if (intervalId) clearInterval(intervalId);
+	if (intervalId) clearInterval(intervalId);
 });
 
 const emitUnlock = () => {
-  showTime.value = false;
-  showUnlock.value = false;
-  emit("unlock");
+	showTime.value = false;
+	showUnlock.value = false;
+	emit("unlock");
 };
 </script>

@@ -5,6 +5,7 @@ export interface CallAudioState {
 	currentTime: number;
 	duration: number;
 	playing: boolean;
+	error?: string;
 }
 
 export function useCallAudio() {
@@ -17,30 +18,60 @@ export function useCallAudio() {
 		const audio = new Audio(call.audio);
 		audioRefs[call.id] = audio;
 		audioStates[call.id] = { currentTime: 0, duration: 0, playing: false };
-		audio.addEventListener("loadedmetadata", () => { audioStates[call.id].duration = audio.duration; });
-		audio.addEventListener("timeupdate", () => { audioStates[call.id].currentTime = audio.currentTime; });
+		audio.addEventListener("loadedmetadata", () => {
+			audioStates[call.id].duration = audio.duration;
+		});
+		audio.addEventListener("timeupdate", () => {
+			audioStates[call.id].currentTime = audio.currentTime;
+		});
 		audio.addEventListener("play", () => {
 			audioStates[call.id].playing = true;
 			if (lastPlayed && lastPlayed !== call.id) pause(lastPlayed);
 			lastPlayed = call.id;
 		});
-		audio.addEventListener("pause", () => { audioStates[call.id].playing = false; });
+		audio.addEventListener("pause", () => {
+			audioStates[call.id].playing = false;
+		});
 	}
 
-	function pause(id: string) { audioRefs[id]?.pause(); }
+	function pause(id: string) {
+		audioRefs[id]?.pause();
+	}
 	function toggle(id: string) {
 		const audio = audioRefs[id];
 		if (!audio) return;
-		if (audio.paused) void audio.play(); else audio.pause();
+		if (audio.paused) {
+			audioStates[id].error = undefined;
+			void audio.play().catch(() => {
+				audioStates[id].playing = false;
+				audioStates[id].error = "Audio could not be played.";
+			});
+		} else {
+			audio.pause();
+		}
 	}
-	function seek(id: string, time: number) { if (audioRefs[id]) audioRefs[id].currentTime = time; }
+	function seek(id: string, time: number) {
+		if (audioRefs[id]) audioRefs[id].currentTime = time;
+	}
 	function stop(id: string) {
 		const audio = audioRefs[id];
-		if (audio) { audio.pause(); audio.currentTime = 0; }
+		if (audio) {
+			audio.pause();
+			audio.currentTime = 0;
+		}
 	}
 	function dispose() {
 		for (const audio of Object.values(audioRefs)) audio.pause();
 	}
 
-	return { audioRefs, audioStates, initialize, pause, toggle, seek, stop, dispose };
+	return {
+		audioRefs,
+		audioStates,
+		initialize,
+		pause,
+		toggle,
+		seek,
+		stop,
+		dispose,
+	};
 }

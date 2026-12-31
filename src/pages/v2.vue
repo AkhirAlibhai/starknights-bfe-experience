@@ -15,10 +15,10 @@ const { mdAndUp } = useDisplay();
 const theme = useTheme();
 </script>
 
-<route>
+<route lang="json">
 {
-  meta: {
-    layout: "homescreen"
+  "meta": {
+    "layout": "homescreen"
   }
 }
 </route>

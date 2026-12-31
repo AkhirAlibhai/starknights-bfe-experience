@@ -1,10 +1,10 @@
 <script setup>
-import { ref, onMounted, computed } from "vue";
+import { computed, onMounted, ref } from "vue";
 import StatusBar from "@/components/status-bar/StatusBar.vue";
 
 const props = defineProps({
-  blur: { type: Boolean, default: false },
-  metaReady: { type: Boolean, default: false }
+	blur: { type: Boolean, default: false },
+	metaReady: { type: Boolean, default: false },
 });
 
 const pageLoaded = ref(false);
@@ -12,9 +12,9 @@ const pageLoaded = ref(false);
 const applyBlur = computed(() => props.metaReady && props.blur === true);
 
 onMounted(() => {
-  setTimeout(() => {
-    pageLoaded.value = true;
-  }, 10);
+	setTimeout(() => {
+		pageLoaded.value = true;
+	}, 10);
 });
 </script>
 

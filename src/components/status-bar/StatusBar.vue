@@ -1,17 +1,16 @@
 <script setup lang="ts">
+import internetImg from "@/assets/internet.png";
+import lowBatteryImg from "@/assets/low-battery.png";
+import signalStatusImg from "@/assets/signal-status.png";
 
-  import internetImg from "@/assets/internet.png";
-  import lowBatteryImg from "@/assets/low-battery.png";
-  import signalStatusImg from "@/assets/signal-status.png";
+import StatusIcon from "./StatusIcon.vue";
 
-  import StatusIcon from "./StatusIcon.vue";
-
-  const icons = [
-    { src: signalStatusImg, alt: "Signal status" },
-    { src: internetImg, alt: "Internet connection" },
-    { src: lowBatteryImg, alt: "Low battery" }
-  ];
-  </script>
+const icons = [
+	{ src: signalStatusImg, alt: "Signal status" },
+	{ src: internetImg, alt: "Internet connection" },
+	{ src: lowBatteryImg, alt: "Low battery" },
+];
+</script>
 
   <template>
     <div class="status-bar h-16 px-4 py-6 flex justify-between items-center">

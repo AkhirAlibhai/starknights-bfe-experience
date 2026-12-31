@@ -6,11 +6,11 @@
 }</route>;
 
 <script setup lang="ts">
-import { useRouter } from 'vue-router'
-import LockScreen from '@/components/screens/LockScreen.vue'
+import { useRouter } from "vue-router";
+import LockScreen from "@/components/screens/LockScreen.vue";
 
-const router = useRouter()
-const handleUnlock = () => router.push('/home')
+const router = useRouter();
+const handleUnlock = () => router.push("/home");
 </script>
 
 <template>
