@@ -6,11 +6,11 @@
 	"scripts": {
 		"dev": "vite",
 		"build": "run-p type-check \"build-only {@}\" --",
-		"preview": "npm run build && wrangler dev",
+		"preview": "cf dev",
 		"build-only": "vite build",
 		"type-check": "vue-tsc --build",
 		"lint": "biome check --write --verbose",
-		"deploy": "npm run build && wrangler deploy",
+		"deploy": "npm run build && cf deploy --prebuilt",
 		"gen:types": "wrangler types",
 		"gen:assets": "pwa-assets-generator",
 		"gen:all": "run-p gen:types gen:assets"
