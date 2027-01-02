@@ -28,7 +28,7 @@ export default defineConfig(({ command }) => ({
 			extensions: [".vue"],
 			importMode: "async",
 		}),
-		Layouts(),
+		Layouts({ inheritDefaultLayout: false }),
 		AutoImport({
 			imports: [
 				"vue",
