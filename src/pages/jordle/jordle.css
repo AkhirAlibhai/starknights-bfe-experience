@@ -1,0 +1,136 @@
+.jordle-page {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.85rem calc(4.75rem + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  color: #f7f5ee;
+  font-family: Arial, sans-serif;
+}
+
+.jordle-message {
+  width: 100%;
+  min-height: 1.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.jordle-title {
+  margin: 0;
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.jordle-board {
+  display: grid;
+  flex: 1 1 auto;
+  align-content: center;
+  gap: 0.38rem;
+  margin: 0 auto;
+}
+
+.jordle-row {
+  display: grid;
+  grid-template-columns: repeat(5, min(17vw, 4rem));
+  gap: 0.3rem;
+}
+
+.jordle-tile {
+  width: min(17vw, 4rem);
+  aspect-ratio: 1;
+  border: 2px solid #59605a;
+  display: grid;
+  place-items: center;
+  font-size: 1.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: rgb(255 255 255 / 3%);
+}
+
+.jordle-tile.filled {
+  border-color: #a8afa8;
+}
+
+.jordle-page .correct {
+  border-color: #63864a;
+  background: #63864a;
+  color: #fff;
+}
+
+.jordle-page .present {
+  border-color: #c39845;
+  background: #c39845;
+  color: #fff;
+}
+
+.jordle-page .absent {
+  border-color: #4a504a;
+  background: #4a504a;
+  color: #fff;
+}
+
+.jordle-keyboard {
+  width: 100%;
+  max-width: 29rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.jordle-key-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.jordle-key {
+  min-width: 0;
+  height: 2.75rem;
+  flex: 1 1 0;
+  border: 0;
+  border-radius: 0.3rem;
+  background: #818780;
+  color: #fff;
+  font:
+    700 0.9rem Arial,
+    sans-serif;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.action-key {
+  flex: 1.5 1 0;
+  font-size: 0.72rem;
+}
+
+.jordle-key:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+@media (max-height: 700px) {
+  .jordle-page {
+    gap: 0.4rem;
+    padding-top: 0.25rem;
+    padding-bottom: calc(4.25rem + env(safe-area-inset-bottom));
+  }
+
+  .jordle-row {
+    grid-template-columns: repeat(5, min(13vw, 3rem));
+  }
+
+  .jordle-tile {
+    width: min(13vw, 3rem);
+    font-size: 1.55rem;
+  }
+
+  .jordle-key {
+    height: 2.25rem;
+  }
+}
